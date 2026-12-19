@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <form action="/create" method="POST">
+        <input type="text" name="projectName" placeholder="Enter your Project Name">
+        <input type="text" name="projectDescription" placeholder="Enter the Project Description">
+        <input type="url" name="githubLink" placeholder="Enter the GitHub Link">
+        <input type="text" name="techStack" placeholder="Enter the Tech Stack">
+        <button type="submit">Create</button>
+    </form>
+
+    <div>
+
+        <% if( files.length === 0) { %>
+            <p>No Projects Found</p>
+        <% } else { %>
+            <h1>Projects</h1>
+        <% } %>
+        <% files.forEach(file => { %>
+            <div>
+                <h2>Project Name: <%= file.projectName %></h2>
+                <p>Project Description: <%= file.projectDescription %></p>
+                <a href="<%= file.githubLink %>">GitHub Link</a>
+                <p>Tech Stack: <%= file.techStack %></p>
+                <form action="/delete/<%= file.fileName %>" method="POST">
+                    <button type="submit">Delete</button>
+                </form>
+                
+            </div>
+        <% }) %>
+    </div>
+
+    <% if (typeof created !== "undefined" && created === "true") { %>
+    <script>
+        alert("Project Created Successfully");
+    </script>
+    <% } %>
+
+    <% if (typeof deleted !== "undefined" && deleted === "true") { %>
+    <script>
+        alert("Project Deleted Successfully");
+    </script>
+    <% } %>
+
+    
+
+</body>
+</html>
