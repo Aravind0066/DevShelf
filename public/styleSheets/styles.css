@@ -1,0 +1,69 @@
+
+*{
+    border-radius: 5px;
+}    
+body{
+    background-color: #09090B;
+    font-family: Arial, sans-serif;
+    padding: 20px;
+    color: #FAFAFA;
+}
+
+input{
+    background-color: #434343;
+    border: 1px solid #c2c0c0;
+    color: #FAFAFA;
+}
+
+.delete{
+    background-color: #EF4444;
+}
+
+.create{
+    background-color: #22C55E;
+}
+
+.edit{
+    background-color: #FACC15;
+}
+
+.card-container{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 300px;
+}
+
+.card{
+    background-color: #18181B;
+    padding: 10px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+
+}
+
+a:link, a:visited {
+    color: #6366F1;
+    text-decoration: none;
+}
+
+form {
+    background-color: #18181B;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 520px;
+    padding: 10px;
+}
+input {
+    width: 100%;
+    padding: 8px;
+    box-sizing: border-box;
+}
+button {
+    border-radius: 15px;
+    width: fit-content;
+    padding: 8px 16px;
+    background-color: #6366F1;
+    border: none;
+}

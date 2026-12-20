@@ -4,23 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
-    <style>
-        form {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            max-width: 520px;
-        }
-        input {
-            width: 100%;
-            padding: 8px;
-            box-sizing: border-box;
-        }
-        button {
-            width: fit-content;
-            padding: 8px 16px;
-        }
-    </style>
+    <link rel="stylesheet" href="/styleSheets/styles.css">
 
 </head>
 <body>
@@ -36,7 +20,7 @@
         <input type="url" name="githubLink" value="<%= file.githubLink %>">
         <label>Tech Stack</label>
         <input type="text" name="techStack" value="<%= file.techStack %>">
-        <button type="submit">Update</button>
+        <button class="create" type="submit">Update</button>
     </form>
 </body>
 </html>

@@ -46,7 +46,7 @@ app.post("/create", (req, res) => {
     });
 })
 
-app.post("/delete/:fileName", (req, res) => {
+app.get("/delete/:fileName", (req, res) => {
     fs.unlink(path.join(__dirname, "files", req.params.fileName), (err) => {
         if (err) {
             return res.send("Error deleting project");
