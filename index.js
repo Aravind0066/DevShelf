@@ -17,7 +17,9 @@ app.get("/", (req, res) => {
         const data = fs.readFileSync(path.join(__dirname, "files", fileName), "utf-8");
             return {fileName, ...JSON.parse(data)};
         })
-    res.render("home", {created : req.query.created, deleted : req.query.deleted, files});
+    
+    const {created, deleted, updated} = req.query;
+    res.render("home", {created, deleted, updated, files});
 });
 
 app.post("/create", (req, res) => {
@@ -51,7 +53,27 @@ app.post("/delete/:fileName", (req, res) => {
         }
         res.redirect("/?deleted=true");
     })
-})
+});
+
+app.get("/update/:fileName", (req, res) => {
+    const data = fs.readFileSync(path.join(__dirname, "files", req.params.fileName), "utf-8");
+    const file = {fileName: req.params.fileName, ...JSON.parse(data)};
+    res.render("update", {file});
+});
+
+app.post("/update", (req, res) => {
+    const {fileName, projectName, projectDescription, githubLink, techStack} = req.body;  
+    const payload = JSON.stringify({
+        projectName,
+        projectDescription,
+        githubLink,
+        techStack
+    });
+
+    fs.writeFileSync(path.join(__dirname, "files", fileName), payload);
+    res.redirect("/?updated=true");
+});
+
 
 const port = process.env.port || 3000;
 
