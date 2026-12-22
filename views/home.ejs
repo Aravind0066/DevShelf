@@ -31,8 +31,8 @@
                 <p>Project Description: <%= file.projectDescription %></p>
                 <a href="<%= file.githubLink %>">GitHub Link</a>
                 <p>Tech Stack: <%= file.techStack %></p>
-                <button class="edit" type="button" onclick="location.href='/update/<%= file.fileName %>'">Edit</button>
-                <button class="delete" onclick="location.href='/delete/<%= file.fileName %>'" type="submit">Delete</button>
+                <button class="edit" type="button" onclick="location.href='/update/<%= file.projectName %>'">Edit</button>
+                <button class="delete" onclick="location.href='/delete/<%= file.projectName %>'" type="submit">Delete</button>
                                 
             </div>
         <% }) %>

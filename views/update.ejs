@@ -10,9 +10,8 @@
 <body>
     <p><a href="/">Go to Home</a></p>
     <form action="/update" method="POST">
-        <h2>Update <%= file.fileName %></h2>
-        <input type="text" name="fileName" value="<%= file.fileName %>" hidden>
         <label>Project Name</label>
+        <input type="hidden" name="oldprojectName" value="<%= file.projectName %>">
         <input type="text" name="projectName" value="<%= file.projectName %>">
         <label>Project Description</label>
         <input type="text" name="projectDescription" value="<%= file.projectDescription %>">

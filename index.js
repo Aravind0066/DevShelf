@@ -111,22 +111,58 @@ app.get("/delete/:projectName", (req, res) => {
     });
 });
 
-app.get("/update/:fileName", (req, res) => {
-    const data = fs.readFileSync(path.join(__dirname, "files", req.params.fileName), "utf-8");
-    const file = {fileName: req.params.fileName, ...JSON.parse(data)};
-    res.render("update", {file});
+app.get("/update/:projectName", (req, res) => {
+    // const data = fs.readFileSync(path.join(__dirname, "files", req.params.fileName), "utf-8");
+    // const file = {fileName: req.params.fileName, ...JSON.parse(data)};
+    // res.render("update", {file});
+
+    Project.findOne({
+        projectName: req.params.projectName
+    }).lean().then((project) => {
+        if (!project) {
+            return res.send("Project not found");
+        }
+        res.render("update", {file: project});
+    }).catch((err) => {
+        console.error("Error finding project:", err);
+        res.send("Error finding project");
+    });
 });
 
 app.post("/update", (req, res) => {
-    const {fileName, projectName, projectDescription, githubLink, techStack} = req.body;  
-    const payload = JSON.stringify({
-        projectName,
-        projectDescription,
-        githubLink,
-        techStack
-    });
+    const {oldprojectName, projectName, projectDescription, githubLink, techStack} = req.body;  
+    // const payload = JSON.stringify({
+    //     projectName,
+    //     projectDescription,
+    //     githubLink,
+    //     techStack
+    // });
 
-    fs.writeFileSync(path.join(__dirname, "files", fileName), payload);
-    res.redirect("/?updated=true");
+    // fs.writeFileSync(path.join(__dirname, "files", fileName), payload);
+    // res.redirect("/?updated=true");
+
+    Project.findOneAndUpdate({
+        projectName: oldprojectName
+    }, {
+        $set: {
+            projectName,
+            projectDescription,
+            githubLink,
+            techStack
+        }
+    },{
+        new: true,
+        runValidators: true
+
+    }).then((result) => {
+        if (!result) {
+            return res.status(404).send("Project not found");
+        }
+        console.log("Project updated successfully:", result);
+        res.redirect("/?updated=true");
+    }).catch((err) => {
+        console.error("Error updating project:", err);
+        res.send("Error updating project");
+    });
 });
 
