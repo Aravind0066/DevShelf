@@ -92,13 +92,23 @@ app.post("/create", (req, res) => {
 
 
 
-app.get("/delete/:fileName", (req, res) => {
-    fs.unlink(path.join(__dirname, "files", req.params.fileName), (err) => {
-        if (err) {
-            return res.send("Error deleting project");
-        }
+app.get("/delete/:projectName", (req, res) => {
+    // fs.unlink(path.join(__dirname, "files", req.params.fileName), (err) => {
+    //     if (err) {
+    //         return res.send("Error deleting project");
+    //     }
+    //     res.redirect("/?deleted=true");
+    // })
+
+    Project.deleteOne({
+        projectName: req.params.projectName
+    }).then((result) => {
+        console.log("Project deleted successfully:", result);
         res.redirect("/?deleted=true");
-    })
+    }).catch((err) => {
+        console.error("Error deleting project:", err);
+        res.send("Error deleting project");
+    });
 });
 
 app.get("/update/:fileName", (req, res) => {
