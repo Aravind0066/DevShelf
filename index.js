@@ -1,5 +1,5 @@
 const express = require('express');
-const fs = require('fs');
+// const fs = require('fs');
 const mongoose = require('mongoose');
 
 const app = express();
@@ -13,15 +13,18 @@ app.use(express.static(path.join(__dirname, "public")));
 
 const port = process.env.PORT || 3000;
 
-mongoose.connect("mongodb://127.0.0.1:27017/devShelf").then(() => {
-    console.log("Connected to MongoDB");
-    app.listen(port, () => {
-        console.log(`Server is running on port ${port}`);
-    });
-}).catch((err) => {
-    console.error("Error connecting to MongoDB:", err);
-    process.exit(1);
-});
+async function startServer() {
+    try{
+        await mongoose.connect("mongodb://127.0.0.1:27017/devShelf")
+        console.log("Connected to MongoDB");
+        app.listen(port, () => {
+            console.log(`Server is running on port ${port}`);
+        });
+    }catch(err){
+        console.error("Error connecting to MongoDB:", err);
+        process.exit(1);
+    };
+}
 // with this you have to use mongoose.model("User", userSchema).create() to create a new user and it returns a EJS promise so use require("./models/user.js") instead of import("./models/user.js") to use userSchema.create() directly and it returns a promise so use .then() and .catch() to handle the promise.
 
 // mongoose.model() creates and returns a Model.
@@ -32,28 +35,28 @@ mongoose.connect("mongodb://127.0.0.1:27017/devShelf").then(() => {
 // const userSchema = import("./models/user.js"); 
 const Project = require("./models/project.js");
 
-app.get("/", (req, res) => {
+app.get("/", async (req, res) => {
     // const fileNames = fs.readdirSync(path.join(__dirname, "files"));
     // const files = fileNames.map(fileName => {
     //     const data = fs.readFileSync(path.join(__dirname, "files", fileName), "utf-8");
     //         return {fileName, ...JSON.parse(data)};
     //     })
     const {created, deleted, updated} = req.query;
-    
-    Project.find().lean().then( (files) => {
+
+    try{
+        const files = await Project.find().lean();
         console.log("Files found:", files);
         res.render("home", {created, deleted, updated, files});
-    }).catch( (err) => {
+
+    }catch(err){
         res.status(500).send("Error loading projects");
         console.error("Error finding files:", err);
-    });
-
-    
+    };
 });
 
 
 
-app.post("/create", (req, res) => {
+app.post("/create", async (req, res) => {
     const {projectName, projectDescription, githubLink, techStack} = req.body;  
 
     // i didnt know that writefile takes a string obj i thought it takes a json obj   NOTE IT.
@@ -76,60 +79,67 @@ app.post("/create", (req, res) => {
     //     res.redirect("/?created=true");
     // });
 
-    Project.create({  
-        projectName,
-        projectDescription,
-        githubLink,
-        techStack
-    }).then((user) => {
+    try{
+        const user = await Project.create({  
+            projectName,
+            projectDescription,
+            githubLink,
+            techStack
+        });
+
         console.log("User created successfully:", user);
         res.redirect("/?created=true");
-    }).catch((err) => {
-        console.error("Error creating user:", err);
-        res.send("Error creating project");
-    });
+
+    } catch (error) {
+        console.error("Error creating project:", error);
+        return res.status(500).send("Error creating project");
+    }
+    
 });
 
 
 
-app.get("/delete/:projectName", (req, res) => {
+app.get("/delete/:projectName", async (req, res) => {
     // fs.unlink(path.join(__dirname, "files", req.params.fileName), (err) => {
     //     if (err) {
     //         return res.send("Error deleting project");
     //     }
     //     res.redirect("/?deleted=true");
     // })
-
-    Project.deleteOne({
-        projectName: req.params.projectName
-    }).then((result) => {
+    try{
+        const result = await Project.deleteOne({
+            projectName: req.params.projectName
+        });
         console.log("Project deleted successfully:", result);
         res.redirect("/?deleted=true");
-    }).catch((err) => {
-        console.error("Error deleting project:", err);
-        res.send("Error deleting project");
-    });
+    } catch (error) {
+        console.error("Error deleting project:", error);
+        return res.status(500).send("Error deleting project");
+    }
 });
 
-app.get("/update/:projectName", (req, res) => {
+app.get("/update/:projectName", async (req, res) => {
     // const data = fs.readFileSync(path.join(__dirname, "files", req.params.fileName), "utf-8");
     // const file = {fileName: req.params.fileName, ...JSON.parse(data)};
     // res.render("update", {file});
 
-    Project.findOne({
-        projectName: req.params.projectName
-    }).lean().then((project) => {
+    try{
+        const project = await Project.findOne({
+            projectName: req.params.projectName
+        }).lean();
+
         if (!project) {
             return res.send("Project not found");
         }
         res.render("update", {file: project});
-    }).catch((err) => {
+    }
+    catch(err){
         console.error("Error finding project:", err);
-        res.send("Error finding project");
-    });
+        res.status(500).send("Error finding project");
+    }
 });
 
-app.post("/update", (req, res) => {
+app.post("/update", async (req, res) => {
     const {oldprojectName, projectName, projectDescription, githubLink, techStack} = req.body;  
     // const payload = JSON.stringify({
     //     projectName,
@@ -140,29 +150,32 @@ app.post("/update", (req, res) => {
 
     // fs.writeFileSync(path.join(__dirname, "files", fileName), payload);
     // res.redirect("/?updated=true");
+    try{
+        const result = await Project.findOneAndUpdate({
+            projectName: oldprojectName
+        }, {
+            $set: {
+                projectName,
+                projectDescription,
+                githubLink,
+                techStack
+            }
+        },{
+            returnDocument: 'after',
+            runValidators: true
 
-    Project.findOneAndUpdate({
-        projectName: oldprojectName
-    }, {
-        $set: {
-            projectName,
-            projectDescription,
-            githubLink,
-            techStack
-        }
-    },{
-        new: true,
-        runValidators: true
-
-    }).then((result) => {
+        })
         if (!result) {
             return res.status(404).send("Project not found");
         }
         console.log("Project updated successfully:", result);
         res.redirect("/?updated=true");
-    }).catch((err) => {
+
+    } catch(err){
         console.error("Error updating project:", err);
         res.send("Error updating project");
-    });
+    };
 });
 
+
+startServer();
