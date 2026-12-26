@@ -4,7 +4,6 @@ const projectSchema = new mongoose.Schema({
     projectName:{
         type: String,
         required: true,
-        unique: true
     },
     projectDescription:{
         type:String,
@@ -12,7 +11,13 @@ const projectSchema = new mongoose.Schema({
     },
     githubLink:{
         type: String,
-        required: true
+        required: true,
+        validate: {
+            validator: (v) => {
+                match = v.match(/^(https:\/\/github\.com\/)([a-zA-Z0-9 -]+)(\/)([a-zA-Z0-9 -]+)$/);
+                return match !== null;
+            }
+        }
     },
     techStack:{
         type: String,
@@ -24,5 +29,10 @@ const projectSchema = new mongoose.Schema({
         required: true
     }
 });
+
+projectSchema.index(
+    {owner: 1, projectName: 1},
+    {unique: true}
+);
 
 module.exports = mongoose.model("Project", projectSchema);
