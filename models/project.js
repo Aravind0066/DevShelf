@@ -4,6 +4,7 @@ const projectSchema = new mongoose.Schema({
     projectName:{
         type: String,
         required: true,
+        trim: true,
     },
     projectDescription:{
         type:String,
@@ -14,10 +15,12 @@ const projectSchema = new mongoose.Schema({
         required: true,
         validate: {
             validator: (v) => {
-                match = v.match(/^(https:\/\/github\.com\/)([a-zA-Z0-9 -]+)(\/)([a-zA-Z0-9 -]+)$/);
+                const match = v.match(/^(https:\/\/github\.com\/)([a-zA-Z0-9-]+)(\/)([a-zA-Z0-9-]+)$/);
                 return match !== null;
-            }
-        }
+            },
+            message: "Please enter a valid GitHub repository URL"
+        },
+        trim: true,
     },
     techStack:{
         type: String,

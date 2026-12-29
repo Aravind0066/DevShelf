@@ -83,7 +83,8 @@ app.post("/create", async (req, res) => {
             projectName,
             projectDescription,
             githubLink,
-            techStack
+            techStack,
+            owner: req.body.ownerId // Assuming you have the owner's ID in the request body
         });
 
         console.log("User created successfully:", user);
